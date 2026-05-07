@@ -1,0 +1,37 @@
+INSTRUCCIONES PARA PROBAR Y MANEJAR ODOO 14 (DOCKER)
+======================================================
+
+1. ACCESO WEB
+--------------
+Url: http://localhost:8069
+
+2. CREACIÓN DE LA BASE DE DATOS (Primer acceso)
+-----------------------------------------------
+Al entrar por primera vez, rellena el formulario con:
+- Master Password: admin
+- Database Name: (el que quieras, ej: seracis_db)
+- Email: (tu correo)
+- Password: (tu contraseña para entrar a Odoo)
+
+3. COMANDOS ÚTILES (Ejecutar en la carpeta odoo14-seracis)
+---------------------------------------------------------
+
+Ver si los contenedores están corriendo:
+$ docker compose ps
+
+Detener Odoo:
+$ docker compose stop
+
+Iniciar Odoo (si estaba detenido):
+$ docker compose start
+
+Reiniciar Odoo (si haces cambios en config):
+$ docker compose restart
+
+Ver logs en tiempo real (útil para ver errores):
+$ docker compose logs -f
+
+Apagar y borrar contenedores (no borra los datos de la DB):
+$ docker compose down
+
+Si necesitas instalar módulos adicionales, colócalos en la carpeta 'addons/' y reinicia el servicio.

@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+{% block title %}Dashboard SST — ADYU Control Center{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+    /* ═══ ADYU HUD Layout ═══ */
+    .dashboard-layout {
+        display: grid;
+        grid-template-columns: 1fr 420px;
+        gap: 24px;
+        align-items: start;
+        margin-top: 16px;
+    }
+
+    @media (max-width: 1100px) {
+        .dashboard-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ═══ ADYU Agent Container ═══ */
+    .adyu-container {
+        display: flex;
+        flex-direction: column;
+        height: min(860px, calc(100vh - 100px));
+        background: linear-gradient(180deg, #0c1222 0%, #111827 100%);
+        border-radius: var(--radius-xl);
+        box-shadow: 0 0 40px rgba(14, 165, 233, 0.15), var(--shadow-lg);
+        border: 1px solid rgba(14, 165, 233, 0.2);
+        overflow: hidden;
+        position: sticky;
+        top: 72px;
+    }
+
+    /* ─── ADYU Header ─── */
+    .adyu-header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(14, 165, 233, 0.15);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .adyu-avatar {
+        width: 44px; height: 44px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4rem;
+        background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+        box-shadow: 0 0 20px rgba(14, 165, 233, 0.4);
+        animation: adyu-pulse 3s ease-in-out infinite;
+        position: relative;
+    }
+
+    .adyu-avatar::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 2px solid rgba(14, 165, 233, 0.3);
+        animation: adyu-ring 3s ease-in-out infinite;
+    }
+
+    @keyframes adyu-pulse {
+        0%, 100% { box-shadow: 0 0 20px rgba(14, 165, 233, 0.4); }
+        50% { box-shadow: 0 0 30px rgba(14, 165, 233, 0.6), 0 0 60px rgba(99, 102, 241, 0.2); }
+    }
+
+    @keyframes adyu-ring {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 0.6; transform: scale(1.05); }
+    }
+
+    .adyu-header-info h2 {
+        margin: 0; font-size: 1.05rem;
+        color: #e2e8f0; font-weight: 700;
+        letter-spacing: 0.3px;
+    }
+
+    .adyu-status {
+        margin: 2px 0 0; font-size: 0.72rem;
+        color: #94a3b8; font-weight: 500;
+        display: flex; align-items: center; gap: 6px;
+    }
+
+    .adyu-status .status-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: #22c55e;
+        animation: blink 2s infinite;
+    }
+
+    /* ─── Activity Feed ─── */
+    .activity-feed {
+        background: rgba(15, 23, 42, 0.8);
+        border-bottom: 1px solid rgba(14, 165, 233, 0.1);
+        max-height: 120px;
+        overflow-y: auto;
+        padding: 0;
+    }
+
+    .feed-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 8px 16px;
+        position: sticky; top: 0; z-index: 2;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(8px);
+    }
+
+    .feed-header span {
+        font-size: 0.68rem; color: #64748b;
+        text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;
+    }
+
+    .feed-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 5px 16px;
+        font-size: 0.72rem; color: #94a3b8;
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        animation: feed-slide-in 0.3s ease;
+    }
+
+    .feed-item .feed-time {
+        color: #475569; font-family: 'SF Mono', 'Consolas', monospace;
+        font-size: 0.65rem; min-width: 55px;
+    }
+
+    .feed-item .feed-event {
+        color: #0ea5e9; font-weight: 600; font-size: 0.68rem;
+    }
+
+    @keyframes feed-slide-in {
+        from { opacity: 0; transform: translateX(-10px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ─── Chat Messages Area ─── */
+    .adyu-messages {
+        flex: 1; padding: 16px; overflow-y: auto;
+        display: flex; flex-direction: column; gap: 14px;
+        background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+    }
+
+    .adyu-messages::-webkit-scrollbar { width: 4px; }
+    .adyu-messages::-webkit-scrollbar-track { background: transparent; }
+    .adyu-messages::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+
+    .message { max-width: 90%; display: flex; gap: 8px; animation: fadeIn 0.3s ease; }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .message .bubble {
+        padding: 12px 16px; border-radius: 14px;
+        font-size: 0.85rem; line-height: 1.6;
+    }
+
+    .message.bot .bubble {
+        background: rgba(30, 41, 59, 0.8);
+        color: #e2e8f0;
+        border: 1px solid rgba(14, 165, 233, 0.1);
+        border-bottom-left-radius: 4px;
+    }
+
+    .message.user .bubble {
+        background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+        color: white;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    }
+
+    /* Markdown styling inside bubbles */
+    .message.bot .bubble strong { color: #38bdf8; }
+    .message.bot .bubble em { color: #a5b4fc; }
+    .message.bot .bubble p { margin-bottom: 8px; }
+    .message.bot .bubble p:last-child { margin-bottom: 0; }
+    .message.bot .bubble code {
+        background: rgba(0,0,0,0.3); padding: 2px 6px;
+        border-radius: 4px; font-size: 0.8rem; color: #38bdf8;
+    }
+    .message.bot .bubble pre {
+        background: rgba(0,0,0,0.3); padding: 10px;
+        border-radius: 8px; overflow-x: auto; margin: 8px 0;
+    }
+    .message.bot .bubble table {
+        width: 100%; border-collapse: collapse; margin: 8px 0;
+        font-size: 0.78rem;
+    }
+    .message.bot .bubble th {
+        background: rgba(14, 165, 233, 0.15); color: #38bdf8;
+        text-align: left; padding: 6px 10px; font-size: 0.72rem;
+        text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;
+    }
+    .message.bot .bubble td {
+        padding: 5px 10px; border-bottom: 1px solid rgba(255,255,255,0.05);
+        color: #cbd5e1;
+    }
+    .message.bot .bubble ul, .message.bot .bubble ol {
+        padding-left: 18px; margin: 6px 0;
+    }
+    .message.bot .bubble li { margin: 3px 0; }
+    .message.bot .bubble h1, .message.bot .bubble h2, .message.bot .bubble h3 {
+        color: #38bdf8; margin: 10px 0 6px; font-size: 0.95rem;
+    }
+    .message.bot .bubble h3 { font-size: 0.88rem; }
+    .message.bot .bubble blockquote {
+        border-left: 3px solid #6366f1; padding-left: 12px;
+        margin: 8px 0; color: #a5b4fc; font-style: italic;
+    }
+    .message.bot .bubble hr {
+        border: none; border-top: 1px solid rgba(255,255,255,0.08);
+        margin: 10px 0;
+    }
+
+    /* ─── Quick Actions ─── */
+    .quick-actions {
+        display: flex; gap: 6px; flex-wrap: wrap;
+        padding: 8px 16px;
+        background: rgba(15, 23, 42, 0.6);
+        border-top: 1px solid rgba(14, 165, 233, 0.08);
+    }
+
+    .quick-chip {
+        padding: 5px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(14, 165, 233, 0.2);
+        background: rgba(14, 165, 233, 0.08);
+        color: #38bdf8;
+        font-size: 0.7rem; font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+    }
+
+    .quick-chip:hover {
+        background: rgba(14, 165, 233, 0.2);
+        border-color: rgba(14, 165, 233, 0.4);
+        transform: translateY(-1px);
+    }
+
+    /* ─── Chat Input ─── */
+    .adyu-input-area {
+        padding: 14px 16px;
+        background: rgba(15, 23, 42, 0.95);
+        border-top: 1px solid rgba(14, 165, 233, 0.1);
+        display: flex; gap: 10px;
+    }
+
+    .adyu-input {
+        flex: 1; padding: 11px 16px;
+        border: 1px solid rgba(14, 165, 233, 0.15);
+        border-radius: 24px;
+        background: rgba(30, 41, 59, 0.6);
+        color: #e2e8f0;
+        font-family: inherit; font-size: 0.88rem; outline: none;
+        transition: all 0.2s ease;
+    }
+
+    .adyu-input::placeholder { color: #475569; }
+
+    .adyu-input:focus {
+        border-color: rgba(14, 165, 233, 0.4);
+        background: rgba(30, 41, 59, 0.9);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.08);
+    }
+
+    .adyu-send-btn {
+        width: 42px; height: 42px; min-width: 42px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+        color: white; border: none; cursor: pointer;
+        box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+        transition: all 0.2s ease;
+        font-size: 1.1rem;
+    }
+
+    .adyu-send-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5);
+    }
+
+    .adyu-send-btn:disabled {
+        opacity: 0.4; cursor: not-allowed; transform: none;
+    }
+
+    /* ─── Thinking Animation ─── */
+    .adyu-thinking {
+        display: flex; align-items: center; gap: 8px;
+        padding: 12px 16px;
+    }
+
+    .adyu-thinking .thinking-dots {
+        display: flex; gap: 4px;
+    }
+
+    .adyu-thinking .thinking-dots span {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: #0ea5e9;
+        animation: thinking-bounce 1.4s infinite ease-in-out;
+    }
+
+    .adyu-thinking .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .adyu-thinking .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes thinking-bounce {
+        0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+        40% { transform: scale(1); opacity: 1; }
+    }
+
+    .thinking-text {
+        font-size: 0.78rem; color: #64748b;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container" style="max-width: 1440px;">
+
+    <div class="page-header">
+        <div>
+            <h1>📊 Panel de Control SST</h1>
+            <p class="subtitle">Monitoreo en tiempo real del flujo de exámenes médicos ocupacionales</p>
+        </div>
+        <div class="refresh-indicator">
+            <div class="refresh-dot"></div>
+            Auto-refresh activo
+        </div>
+    </div>
+
+    <!-- Layout: Dashboard + ADYU -->
+    <div class="dashboard-layout">
+        
+        <!-- MAIN DASHBOARD CONTENT -->
+        <div class="dashboard-main">
+            <!-- KPI Cards -->
+            <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));">
+                <div class="stat-card">
+                    <div class="number">{{ stats.total }}</div>
+                    <div class="label">Total Casos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" style="color:var(--color-warning)">{{ stats.programados }}</div>
+                    <div class="label">Programados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" style="color:var(--color-info)">{{ stats.en_espera }}</div>
+                    <div class="label">En Espera</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" style="color:var(--color-purple)">{{ stats.con_resultado }}</div>
+                    <div class="label">Resultado</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" style="color:var(--color-success)">{{ stats.cerrados }}</div>
+                    <div class="label">Cerrados</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-bar">
+                <button class="filter-btn active" onclick="filterTable('all', this)">Todos</button>
+                <button class="filter-btn" onclick="filterTable('PROGRAMADO', this)">⏳ Programados</button>
+                <button class="filter-btn" onclick="filterTable('ESPERANDO_RESULTADO', this)">🔵 En Espera</button>
+                <button class="filter-btn" onclick="filterTable('RESULTADO_RECIBIDO', this)">🟣 Con Resultado</button>
+                <button class="filter-btn" onclick="filterTable('CERRADO', this)">✅ Cerrados</button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Colaborador</th>
+                            <th>Documento</th>
+                            <th>Estado</th>
+                            <th>Concepto</th>
+                            <th>SLA</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cases-body">
+                        {% if casos|length == 0 %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="icon">📭</div>
+                                    <h3>No hay casos registrados</h3>
+                                    <p>Ve a la <a href="/">página de Demo</a> para ejecutar el flujo, o pide a ADYU que programe exámenes.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        {% for c in casos %}
+                        <tr data-estado="{{ c.estado }}">
+                            <td><strong>#{{ c.id }}</strong></td>
+                            <td><strong>{{ c.employee_name }}</strong></td>
+                            <td>{{ c.employee_document or '-' }}</td>
+                            <td><span class="estado {{ c.estado_class }}">{{ c.estado }}</span></td>
+                            <td>
+                                {% if c.concepto_medico %}
+                                    <span class="badge badge-{{ 'apto' if 'APTO' in c.concepto_medico else 'noapto' }}" style="margin:0;font-size:0.7rem;padding:3px 10px;">
+                                        {{ c.concepto_medico }}
+                                    </span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ c.sla }}</td>
+                            <td><a href="/webapp/caso/{{ c.id }}">Ver →</a></td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ═══ ADYU AGENT SIDEBAR ═══ -->
+        <div class="dashboard-sidebar">
+            <div class="adyu-container">
+                <!-- Header -->
+                <div class="adyu-header">
+                    <div class="adyu-avatar">🧠</div>
+                    <div class="adyu-header-info">
+                        <h2>A.D.Y.U.</h2>
+                        <div class="adyu-status">
+                            <span class="status-dot"></span>
+                            <span id="adyu-status-text">Monitoreando {{ stats.total }} caso{{ 's' if stats.total != 1 else '' }} activo{{ 's' if stats.total != 1 else '' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Feed -->
+                <div class="activity-feed" id="activity-feed">
+                    <div class="feed-header">
+                        <span>📡 Activity Feed</span>
+                        <span id="feed-count">—</span>
+                    </div>
+                    <div id="feed-items">
+                        <!-- populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="adyu-messages" id="chat-messages">
+                    <div class="message bot">
+                        <div class="bubble">
+                            <p>👋 <strong>Analista SST</strong>, soy ADYU — tu agente de control operativo.</p>
+                            <p>Tengo acceso directo a la base de datos y puedo ejecutar acciones por ti. Algunos ejemplos:</p>
+                            <ul>
+                                <li>📊 <em>"¿Cómo está el sistema?"</em></li>
+                                <li>⚠️ <em>"¿Hay alertas SLA?"</em></li>
+                                <li>⚙️ <em>"Programa un examen"</em></li>
+                                <li>📋 <em>"Genera un reporte de compliance"</em></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="quick-chip" onclick="quickAsk('¿Cuál es el estado del sistema?')">📊 Estado</button>
+                    <button class="quick-chip" onclick="quickAsk('¿Hay alertas activas?')">⚠️ Alertas</button>
+                    <button class="quick-chip" onclick="quickAsk('¿Qué acciones están pendientes?')">📋 Pendientes</button>
+                    <button class="quick-chip" onclick="quickAsk('Genera un reporte de compliance')">📈 Reporte</button>
+                </div>
+
+                <!-- Input -->
+                <div class="adyu-input-area">
+                    <input type="text" id="chat-input" class="adyu-input" placeholder="Habla con ADYU..." autocomplete="off" onkeypress="handleEnter(event)">
+                    <button id="send-btn" class="adyu-send-btn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- End Layout -->
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ═══ Auto-Refresh (pausable during chat) ═══
+    let refreshTimer;
+    function startAutoRefresh() {
+        refreshTimer = setTimeout(() => { location.reload(); }, 120000);
+    }
+    function resetRefreshTimer() {
+        clearTimeout(refreshTimer);
+        startAutoRefresh();
+    }
+    startAutoRefresh();
+
+    // ═══ Table Filters ═══
+    function filterTable(estado, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('#cases-body tr[data-estado]').forEach(row => {
+            row.style.display = (estado === 'all' || row.dataset.estado === estado) ? '' : 'none';
+        });
+    }
+
+    // ═══ Activity Feed ═══
+    let feedPollTimer;
+
+    async function loadActivityFeed() {
+        try {
+            const res = await fetch('/api/agent/feed?limit=8');
+            const data = await res.json();
+            const container = document.getElementById('feed-items');
+            const countEl = document.getElementById('feed-count');
+
+            if (data.events && data.events.length > 0) {
+                countEl.textContent = `${data.total} events`;
+                container.innerHTML = data.events.map(e => {
+                    const eventName = _friendlyEventName(e.event);
+                    const detail = e.data?.employee_name || e.data?.caso_id ? 
+                        ` — ${e.data.employee_name || ''}${e.data.caso_id ? ' #' + e.data.caso_id : ''}` : '';
+                    return `<div class="feed-item">
+                        <span class="feed-time">${e.timestamp}</span>
+                        <span class="feed-event">${eventName}</span>
+                        <span>${detail}</span>
+                    </div>`;
+                }).join('');
+            } else {
+                countEl.textContent = '0 events';
+                container.innerHTML = '<div class="feed-item"><span class="feed-time">—</span><span>Sin actividad reciente</span></div>';
+            }
+        } catch(e) { /* silent */ }
+    }
+
+    function _friendlyEventName(event) {
+        const map = {
+            'CitationCreatedEvent': '📋 Citación creada',
+            'CitationSignedEvent': '✍️ Citación firmada',
+            'RecommendationReadyEvent': '🩺 Resultado procesado',
+            'RecommendationSignedEvent': '✍️ Recomendación firmada',
+            'CaseClosedEvent': '✅ Caso cerrado',
+            'ExceptionDetectedEvent': '🚨 Excepción detectada',
+            'AgentActionEvent': '🤖 Acción ADYU',
+            'EmployeeSyncedEvent': '👤 Empleado sincronizado',
+            'DocExtractedEvent': '📄 Doc procesado',
+        };
+        return map[event] || event;
+    }
+
+    // Poll feed every 8 seconds
+    loadActivityFeed();
+    feedPollTimer = setInterval(loadActivityFeed, 8000);
+
+    // ═══ ADYU Chat Logic ═══
+    const messagesContainer = document.getElementById('chat-messages');
+    const inputField = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    // Pause auto-refresh when typing
+    inputField.addEventListener('focus', () => { 
+        clearTimeout(refreshTimer);
+        clearInterval(feedPollTimer);
+    });
+    inputField.addEventListener('blur', () => {
+        startAutoRefresh();
+        feedPollTimer = setInterval(loadActivityFeed, 8000);
+    });
+
+    function appendMessage(sender, text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender}`;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        if (sender === 'bot') {
+            bubble.innerHTML = marked.parse(text);
+        } else {
+            bubble.textContent = text;
+        }
+        msgDiv.appendChild(bubble);
+        messagesContainer.appendChild(msgDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function showThinking() {
+        sendBtn.disabled = true;
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message bot';
+        msgDiv.id = 'thinking-bubble';
+        msgDiv.innerHTML = `<div class="bubble">
+            <div class="adyu-thinking">
+                <div class="thinking-dots"><span></span><span></span><span></span></div>
+                <span class="thinking-text">Analizando datos y ejecutando herramientas...</span>
+            </div>
+        </div>`;
+        messagesContainer.appendChild(msgDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        // Update ADYU status
+        document.getElementById('adyu-status-text').textContent = 'Procesando solicitud...';
+    }
+
+    function hideThinking() {
+        const el = document.getElementById('thinking-bubble');
+        if (el) el.remove();
+        sendBtn.disabled = false;
+        // Restore status
+        document.getElementById('adyu-status-text').textContent = 
+            'Monitoreando {{ stats.total }} caso{{ "s" if stats.total != 1 else "" }} activo{{ "s" if stats.total != 1 else "" }}';
+    }
+
+    async function sendMessage() {
+        const message = inputField.value.trim();
+        if (!message) return;
+
+        appendMessage('user', message);
+        inputField.value = '';
+        inputField.focus();
+        showThinking();
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            });
+            const data = await response.json();
+            hideThinking();
+
+            if (!response.ok) {
+                appendMessage('bot', `⚠️ **Error:** ${data.error}`);
+            } else {
+                appendMessage('bot', data.reply);
+            }
+
+            // Refresh feed after ADYU action
+            setTimeout(loadActivityFeed, 1000);
+        } catch (error) {
+            hideThinking();
+            appendMessage('bot', '⚠️ **Error de conexión con ADYU.** Verifica que el servidor esté corriendo.');
+        }
+    }
+
+    function quickAsk(question) {
+        inputField.value = question;
+        sendMessage();
+    }
+
+    function handleEnter(event) {
+        if (event.key === 'Enter') sendMessage();
+    }
+</script>
+{% endblock %}

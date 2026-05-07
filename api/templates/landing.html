@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+{% block title %}Demo MVP — VitalSync{% endblock %}
+
+{% block body %}
+<div class="page-container">
+
+    <!-- ─── Hero ──────────────────────────────────────────────── -->
+    <section class="hero">
+        <div class="tagline">PLATAFORMA SST INTELIGENTE</div>
+        <h1>VitalSync</h1>
+        <p class="subtitle">
+            Automatización end-to-end del ciclo de exámenes médicos ocupacionales.
+            Gestión documental inteligente, firmas digitales y trazabilidad completa — 
+            potenciado por IA generativa.
+        </p>
+        <div class="powered-by">
+            <span>⚡ Odoo 14 ERP</span>
+            <span>🧠 Gemini AI</span>
+            <span>🔗 Magic Links</span>
+            <span>🤖 ADYU Agent</span>
+        </div>
+    </section>
+
+    <!-- ─── Flow Diagram ──────────────────────────────────────── -->
+    <section class="flow-section">
+        <h2>Arquitectura del Flujo Automatizado</h2>
+        <div class="flow-diagram">
+            <div class="flow-node">
+                <div class="node-icon">⚙️</div>
+                <div class="node-label">CRON Job</div>
+                <div class="node-sub">Sync Odoo → Plataforma</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">
+                <div class="node-icon">📲</div>
+                <div class="node-label">Magic Link</div>
+                <div class="node-sub">Notificación al colaborador</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">
+                <div class="node-icon">✍️</div>
+                <div class="node-label">Firma Digital</div>
+                <div class="node-sub">Acuse de citación</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">
+                <div class="node-icon">🤖</div>
+                <div class="node-label">Gemini OCR</div>
+                <div class="node-sub">Análisis inteligente del PDF</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">
+                <div class="node-icon">🩺</div>
+                <div class="node-label">Recomendaciones</div>
+                <div class="node-sub">Firma de conformidad</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">
+                <div class="node-icon">✅</div>
+                <div class="node-label">Caso Cerrado</div>
+                <div class="node-sub">Archivado en ERP</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Demo Controller ───────────────────────────────────── -->
+    <section class="demo-panel" id="demo-panel">
+        <h2>🎮 Panel de Control de Demo</h2>
+        <p class="description">
+            Ejecuta cada paso del flujo directamente desde aquí. El stepper de arriba muestra el progreso en tiempo real.
+        </p>
+
+        <!-- Stepper del caso activo -->
+        <div id="demo-stepper" style="display:none;">
+            <div class="stepper">
+                <div class="stepper-step" id="step-1">
+                    <div class="stepper-circle">1</div>
+                    <div class="stepper-line"></div>
+                    <div class="stepper-label" style="font-size:0.7rem;">Detectado</div>
+                </div>
+                <div class="stepper-step" id="step-2">
+                    <div class="stepper-circle">2</div>
+                    <div class="stepper-line"></div>
+                    <div class="stepper-label" style="font-size:0.7rem;">Programado</div>
+                </div>
+                <div class="stepper-step" id="step-3">
+                    <div class="stepper-circle">3</div>
+                    <div class="stepper-line"></div>
+                    <div class="stepper-label" style="font-size:0.7rem;">Citación Firmada</div>
+                </div>
+                <div class="stepper-step" id="step-4">
+                    <div class="stepper-circle">4</div>
+                    <div class="stepper-line"></div>
+                    <div class="stepper-label" style="font-size:0.7rem;">Resultado IA</div>
+                </div>
+                <div class="stepper-step" id="step-5">
+                    <div class="stepper-circle">5</div>
+                    <div class="stepper-label" style="font-size:0.7rem;">Cerrado</div>
+                </div>
+            </div>
+            <div style="text-align:center; margin-top:8px;">
+                <span id="stepper-info" style="font-size:0.85rem; color:var(--text-muted);"></span>
+            </div>
+        </div>
+
+        <div class="demo-steps">
+            <!-- Paso 1 -->
+            <div class="demo-step-card" id="card-paso1">
+                <div class="step-number">1</div>
+                <h3>Detectar Vencimientos</h3>
+                <p>Scanner lee empleados de Odoo y crea casos en estado Esperando Programación.</p>
+                <button class="btn btn-sm" id="btn-paso1" onclick="ejecutarPaso1()">
+                    ⚙️ Escanear Odoo
+                </button>
+                <div class="result-box" id="result-paso1"></div>
+            </div>
+
+            <!-- Paso 2 -->
+            <div class="demo-step-card" id="card-paso2">
+                <div class="step-number">2</div>
+                <h3>Confirmar Turno</h3>
+                <p>El equipo de Programación asigna la fecha. Se genera el Link Mágico de citación.</p>
+                <button class="btn btn-sm" id="btn-paso2" onclick="ejecutarPaso2()" disabled>
+                    📅 Confirmar Fecha
+                </button>
+                <div class="result-box" id="result-paso2"></div>
+            </div>
+
+            <!-- Paso 3 -->
+            <div class="demo-step-card" id="card-paso3">
+                <div class="step-number">3</div>
+                <h3>Firmar Citación</h3>
+                <p>El colaborador firma digitalmente su asistencia a la cita.</p>
+                <a class="btn btn-sm btn-outline" id="btn-paso3" href="#" target="_blank" style="pointer-events:none;opacity:0.5;">
+                    ✍️ Abrir Link
+                </a>
+                <div class="result-box" id="result-paso3"></div>
+            </div>
+
+            <!-- Paso 4 -->
+            <div class="demo-step-card" id="card-paso4" style="grid-column: span 1;">
+                <div class="step-number">4</div>
+                <h3>Ingreso Híbrido</h3>
+                <p>Recibe los resultados médicos por correo (SMTP) o descarga vía Bot (RPA) hacia Gemini.</p>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-sm" id="btn-paso4-email" onclick="ejecutarPaso4Email()" disabled style="flex: 1;">
+                        📧 Leer Correo
+                    </button>
+                    <button class="btn btn-sm" id="btn-paso4-rpa" onclick="ejecutarPaso4Rpa()" disabled style="flex: 1; background: #6366f1;">
+                        🤖 Usar RPA
+                    </button>
+                </div>
+                <div class="result-box" id="result-paso4"></div>
+            </div>
+
+            <!-- Paso 5 -->
+            <div class="demo-step-card" id="card-paso5">
+                <div class="step-number">5</div>
+                <h3>Firmar Recomendaciones</h3>
+                <p>Firma de conformidad con las restricciones de la IA. Caso cerrado.</p>
+                <a class="btn btn-sm btn-outline" id="btn-paso5" href="#" target="_blank" style="pointer-events:none;opacity:0.5;">
+                    🩺 Abrir Link
+                </a>
+                <div class="result-box" id="result-paso5"></div>
+            </div>
+        </div>
+
+        <!-- Reset -->
+        <div style="text-align:center; margin-top:32px; padding-top:24px; border-top:1px solid rgba(255,255,255,0.06);">
+            <button class="btn btn-sm btn-danger" onclick="resetDemo()">🗑️ Reset Demo</button>
+            <span style="font-size:0.78rem; color:var(--text-muted); margin-left:12px;">
+                Limpia todos los casos para empezar de nuevo
+            </span>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+    let currentCasoId = null;
+    let citacionLink = null;
+    let recomendacionLink = null;
+
+    function showResult(id, text, isError = false) {
+        const box = document.getElementById(id);
+        box.textContent = text;
+        box.classList.add('visible');
+        if (isError) box.classList.add('error');
+        else box.classList.remove('error');
+    }
+
+    async function typeLog(id, lines) {
+        const box = document.getElementById(id);
+        box.classList.add('visible');
+        box.classList.remove('error');
+        box.innerHTML = '<span class="cursor"></span>';
+        
+        for (let line of lines) {
+            let lineSpan = document.createElement('span');
+            box.insertBefore(lineSpan, box.lastChild);
+            box.insertBefore(document.createElement('br'), box.lastChild);
+            
+            for (let char of line) {
+                lineSpan.textContent += char;
+                await new Promise(r => setTimeout(r, 15 + Math.random() * 20));
+            }
+            await new Promise(r => setTimeout(r, 400));
+        }
+    }
+
+    function updateStepper(step, info) {
+        document.getElementById('demo-stepper').style.display = 'block';
+        for (let i = 1; i <= 5; i++) {
+            const el = document.getElementById('step-' + i);
+            el.classList.remove('active', 'completed');
+            if (i < step) el.classList.add('completed');
+            else if (i === step) el.classList.add('active');
+        }
+        document.getElementById('stepper-info').textContent = info || '';
+    }
+
+    async function ejecutarPaso1() {
+        const btn = document.getElementById('btn-paso1');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Escaneando...';
+
+        try {
+            const res = await fetch('/demo/paso1-job-programacion', { method: 'POST' });
+            const data = await res.json();
+
+            if (!res.ok) {
+                showResult('result-paso1', '❌ ' + (data.error || 'Error desconocido'), true);
+                btn.innerHTML = '⚙️ Reintentar';
+                btn.disabled = false;
+                return;
+            }
+
+            currentCasoId = data.caso_id;
+
+            showResult('result-paso1',
+                `✅ Caso #${data.caso_id} creado en ESPERA\n` +
+                `👤 ${data.empleado}\n` +
+                `📄 Cédula: ${data.documento}`
+            );
+
+            updateStepper(1, `Caso #${data.caso_id} — Esperando Confirmación`);
+
+            // Habilitar paso 2
+            const btn2 = document.getElementById('btn-paso2');
+            btn2.disabled = false;
+            showResult('result-paso2', 'Esperando validación de Programación...');
+
+            btn.innerHTML = '✅ Escaneado';
+        } catch (e) {
+            showResult('result-paso1', '❌ Error: ' + e.message, true);
+            btn.innerHTML = '⚙️ Reintentar';
+            btn.disabled = false;
+        }
+    }
+
+    async function ejecutarPaso2() {
+        if (!currentCasoId) return;
+        const btn = document.getElementById('btn-paso2');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Confirmando...';
+
+        try {
+            const res = await fetch(`/demo/paso2-confirmar-turno/${currentCasoId}`, { method: 'POST' });
+            const data = await res.json();
+            
+            if (!res.ok) {
+                showResult('result-paso2', '❌ ' + (data.error || data.detail || 'Error desconocido'), true);
+                btn.innerHTML = '📅 Reintentar';
+                btn.disabled = false;
+                return;
+            }
+
+            citacionLink = data.link_citacion;
+            
+            updateStepper(2, `Turno confirmado`);
+            showResult('result-paso2', `✅ Fecha asignada por Programación.`);
+            
+            // Habilitar paso 3
+            const btn3 = document.getElementById('btn-paso3');
+            btn3.href = citacionLink;
+            btn3.style.pointerEvents = 'auto';
+            btn3.style.opacity = '1';
+            showResult('result-paso3', '🔗 Link listo. Haz clic para firmar.');
+
+            btn.innerHTML = '✅ Confirmado';
+        } catch(e) {
+            showResult('result-paso2', '❌ Error: ' + e.message, true);
+            btn.disabled = false;
+        }
+    }
+
+    function pollEstado() {
+        if (!currentCasoId) return;
+        fetch('/api/demo/estado-actual?caso_id=' + currentCasoId)
+            .then(r => r.json())
+            .then(data => {
+                if (data.estado === 'ESPERANDO_RESULTADO' || data.estado === 'NOTIFICADO_IPS') {
+                    updateStepper(3, `Citación firmada — esperando resultado médico`);
+                    showResult('result-paso3', '✅ Citación firmada exitosamente');
+                    document.getElementById('btn-paso4-email').disabled = false;
+                    document.getElementById('btn-paso4-rpa').disabled = false;
+                    showResult('result-paso4', 'Elige cómo ingresar el resultado: Email o RPA.');
+                } else if (data.estado === 'RESULTADO_RECIBIDO') {
+                    if (data.bloqueado) {
+                        updateStepper(5, `🛑 Operación Bloqueada`);
+                        const card5 = document.getElementById('card-paso5');
+                        card5.classList.add('blocked-card');
+                        card5.innerHTML = `
+                            <div class="step-number" style="background: rgba(239, 68, 68, 0.2); color: #ef4444;">🛑</div>
+                            <h3>Operación Bloqueada</h3>
+                            <p>NEXUS ha bloqueado al empleado en Odoo y alertado a SST debido al alto riesgo.</p>
+                            <div class="result-box visible error" style="border-left-color: #ef4444;">
+                                ✅ Notificación a Analista SST enviada<br>
+                                ✅ Bloqueo aplicado en ERP Odoo
+                            </div>
+                        `;
+                    } else {
+                        updateStepper(4, `Resultado procesado por IA`);
+                        if (data.link_recomendaciones) {
+                            recomendacionLink = data.link_recomendaciones;
+                            const btn5 = document.getElementById('btn-paso5');
+                            if (btn5) {
+                                btn5.href = recomendacionLink;
+                                btn5.style.pointerEvents = 'auto';
+                                btn5.style.opacity = '1';
+                            }
+                            showResult('result-paso5', '🔗 Link listo. Haz clic para firmar recomendaciones.');
+                        }
+                    }
+                } else if (data.estado === 'CERRADO') {
+                    updateStepper(5, `✅ Caso cerrado exitosamente`);
+                    showResult('result-paso5', '✅ Caso cerrado. Flujo completo.');
+                    // Trigger confetti!
+                    if (!window.confettiFired) {
+                        confetti({
+                            particleCount: 150,
+                            spread: 80,
+                            origin: { y: 0.6 },
+                            colors: ['#38bdf8', '#a78bfa', '#34d399']
+                        });
+                        window.confettiFired = true;
+                    }
+                }
+            })
+            .catch(() => {});
+    }
+
+    async function ejecutarPaso4Email() {
+        const btn = document.getElementById('btn-paso4-email');
+        btn.disabled = true;
+        document.getElementById('btn-paso4-rpa').disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Procesando...';
+
+        try {
+            await typeLog('result-paso4', [
+                "> Conectando a servidor IMAP...",
+                "> Buscando correos de clínica ocupacional...",
+                "> Correo encontrado. Extrayendo dictamen_psicofisico.pdf...",
+                "> Enviando a motor cognitivo Gemini 1.5 Flash...",
+                "> Extrayendo metadatos y analizando contexto médico..."
+            ]);
+
+            const res = await fetch('/api/demo/paso3-sincronizar-correos', { method: 'POST' });
+            const data = await res.json();
+            
+            // Reutilizamos la lógica visual del RPA porque el resultado simulado es igual
+            const box = document.getElementById('result-paso4');
+            const finalSpan = document.createElement('span');
+            finalSpan.style.color = (data.ia_resultado && data.ia_resultado.concepto.includes('NO APTO')) ? '#ef4444' : '#34d399';
+            finalSpan.style.fontWeight = 'bold';
+            
+            let concepto = "ERROR";
+            let restricciones = "Ninguna";
+            if (data.ia_resultado) {
+                concepto = data.ia_resultado.concepto || "ERROR";
+                restricciones = data.ia_resultado.restricciones || "Ninguna";
+            }
+            
+            finalSpan.innerHTML = `<br>> [RESULTADO IA] Concepto: ${concepto}<br>` +
+                                  `> Restricciones: ${restricciones}`;
+            box.insertBefore(finalSpan, box.lastChild); // Insert before cursor
+
+            if (data.error) {
+                btn.innerHTML = '📧 Reintentar';
+                btn.disabled = false;
+                return;
+            }
+
+            // Forzamos un poll para que la vista actualice al estado de bloqueo si aplica
+            pollEstado();
+
+            btn.innerHTML = '📧 Completado';
+        } catch (e) {
+            showResult('result-paso4', '❌ Error: ' + e.message, true);
+            btn.innerHTML = '📧 Reintentar';
+            btn.disabled = false;
+        }
+    }
+    
+    async function ejecutarPaso4Rpa() {
+        if (!currentCasoId) return;
+        const btn = document.getElementById('btn-paso4-rpa');
+        btn.disabled = true;
+        document.getElementById('btn-paso4-email').disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Procesando...';
+
+        try {
+            // Animación de terminal antes del request
+            await typeLog('result-paso4', [
+                "> Iniciando Bot RPA VitalSync...",
+                "> Navegando a Portal IPS_Salud...",
+                "> Descargando dictamen_psicofisico.pdf [OK]",
+                "> Enviando a motor cognitivo Gemini 1.5 Flash...",
+                "> Extrayendo metadatos y analizando contexto médico..."
+            ]);
+
+            const res = await fetch(`/demo/paso4-simular-rpa/${currentCasoId}`, { method: 'POST' });
+            const data = await res.json();
+            
+            // Append final result to terminal
+            const box = document.getElementById('result-paso4');
+            const finalSpan = document.createElement('span');
+            finalSpan.style.color = data.bloqueado ? '#ef4444' : '#34d399';
+            finalSpan.style.fontWeight = 'bold';
+            finalSpan.innerHTML = `<br>> [RESULTADO IA] Concepto: ${data.aptitud || 'ERROR'}<br>` +
+                                  `> Restricciones: ${data.restricciones || 'Ninguna'}`;
+            box.insertBefore(finalSpan, box.lastChild); // Insert before cursor
+
+            if (data.error) {
+                btn.innerHTML = '🤖 Reintentar';
+                btn.disabled = false;
+                return;
+            }
+
+            if (data.bloqueado) {
+                updateStepper(5, `🛑 Operación Bloqueada`);
+                const card5 = document.getElementById('card-paso5');
+                card5.classList.add('blocked-card');
+                card5.innerHTML = `
+                    <div class="step-number" style="background: rgba(239, 68, 68, 0.2); color: #ef4444;">🛑</div>
+                    <h3>Operación Bloqueada</h3>
+                    <p>NEXUS ha bloqueado al empleado en Odoo y alertado a SST debido al alto riesgo.</p>
+                    <div class="result-box visible error" style="border-left-color: #ef4444;">
+                        ✅ Notificación a Analista SST enviada<br>
+                        ✅ Bloqueo aplicado en ERP Odoo
+                    </div>
+                `;
+            }
+
+            btn.innerHTML = '🤖 Completado';
+        } catch (e) {
+            showResult('result-paso4', '❌ Error: ' + e.message, true);
+            btn.innerHTML = '🤖 Reintentar';
+            btn.disabled = false;
+        }
+    }
+    
+    // handleResultPaso4 was removed as it's now inlined
+
+    async function resetDemo() {
+        if (!confirm('¿Limpiar todos los casos y empezar de cero?')) return;
+        try {
+            await fetch('/api/demo/reset', { method: 'POST' });
+            window.confettiFired = false;
+            location.reload();
+        } catch(e) {
+            alert('Error limpiando BD');
+        }
+    }
+
+    // Recover state on load
+    fetch('/api/demo/estado-actual')
+        .then(r => r.json())
+        .then(data => {
+            if (data.caso_id) {
+                currentCasoId = data.caso_id;
+            }
+        }).catch(() => {});
+
+    // Start polling automatically
+    setInterval(pollEstado, 2000);
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- View: Form -->
+    <record id="view_vitalsync_medical_exam_form" model="ir.ui.view">
+        <field name="name">vitalsync.medical.exam.form</field>
+        <field name="model">vitalsync.medical.exam</field>
+        <field name="arch" type="xml">
+            <form string="Examen Medico">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            Examen Médico
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="exam_date"/>
+                        </group>
+                        <group>
+                            <field name="exam_type"/>
+                            <field name="result"/>
+                            <field name="vitalsync_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notas / Recomendaciones">
+                            <field name="description" placeholder="Ingresa las observaciones aquí..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- View: Tree -->
+    <record id="view_vitalsync_medical_exam_tree" model="ir.ui.view">
+        <field name="name">vitalsync.medical.exam.tree</field>
+        <field name="model">vitalsync.medical.exam</field>
+        <field name="arch" type="xml">
+            <tree string="Exámenes Médicos">
+                <field name="employee_id"/>
+                <field name="exam_date"/>
+                <field name="exam_type"/>
+                <field name="result"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_vitalsync_medical_exam" model="ir.actions.act_window">
+        <field name="name">Exámenes Médicos (VitalSync)</field>
+        <field name="res_model">vitalsync.medical.exam</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menuitem (inside HR app) -->
+    <menuitem id="menu_vitalsync_medical_exam"
+              name="Exámenes Médicos"
+              parent="hr.menu_hr_root"
+              action="action_vitalsync_medical_exam"
+              sequence="15"/>
+</odoo>

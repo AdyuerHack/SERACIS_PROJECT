@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  vitalsync-api:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: vitalsync-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # Montamos un directorio para la base de datos SQLite persistente
+      # En producción profesional, se reemplazaría SQLite por la bd Postgres
+      - ./data:/app/data
+    environment:
+      # Sobreescribimos la ruta de SQLite para que se guarde en el volumen persistente
+      - DATABASE_URL=sqlite:////app/data/sst_demo.db
+    # depends_on:
+    #   - db # Descomentar cuando se use PostgreSQL
+
+  # Plantilla para PostgresSQL (Descomentar para entorno de producción real)
+  # db:
+  #   image: postgres:15-alpine
+  #   container_name: vitalsync-db
+  #   restart: always
+  #   environment:
+  #     POSTGRES_USER: vitalsync_user
+  #     POSTGRES_PASSWORD: vitalsync_password
+  #     POSTGRES_DB: vitalsync_db
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+
+# volumes:
+#   postgres_data:

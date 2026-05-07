@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend Employee Form View: add Fecha Examen Confirmada -->
+    <record id="view_employee_form_vitalsync" model="ir.ui.view">
+        <field name="name">hr.employee.form.vitalsync</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='active_group']" position="after">
+                <group string="VitalSync SST" name="vitalsync_group">
+                    <field name="x_exam_confirmed_date"
+                           widget="date"
+                           attrs="{}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Firma de Citación — SST{% endblock %}
+
+{% block body %}
+<div class="page-center">
+    <div class="card card-compact">
+        <span class="icon-large">📋</span>
+        <h1>Citación Médica Ocupacional</h1>
+        <h2>Firma Digital de Acuse</h2>
+
+        <div class="info-row">
+            <span class="label">Colaborador</span>
+            <span class="value">{{ caso.employee_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Documento</span>
+            <span class="value">{{ caso.employee_document }}</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Tipo</span>
+            <span class="value">Examen Periódico</span>
+        </div>
+        <div class="info-row" style="margin-bottom:24px">
+            <span class="label">Fecha</span>
+            <span class="value">{{ fecha }}</span>
+        </div>
+
+        <p>Al firmar, confirmo que he sido notificado de mi cita médica ocupacional
+           y me comprometo a asistir en la fecha indicada.</p>
+
+        <form method="POST" action="/webapp/firmar-citacion/{{ token }}">
+            <button type="submit" class="btn">✍️ Firmar Citación</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

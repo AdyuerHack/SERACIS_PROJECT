@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Caso #{{ caso.id }} — {{ caso.employee_name }}{% endblock %}
+
+{% block body %}
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1>📋 Caso #{{ caso.id }}</h1>
+            <p class="subtitle">{{ caso.employee_name }} — {{ caso.employee_document or 'Sin documento' }}</p>
+        </div>
+        <a href="/webapp/dashboard-sst" class="btn btn-sm btn-outline">← Dashboard</a>
+    </div>
+
+    <!-- Stepper -->
+    <div class="stepper" style="margin-bottom:40px;">
+        {% set steps = [
+            ("Programado", "1"),
+            ("Citación Firmada", "2"),
+            ("Resultado IA", "3"),
+            ("Cerrado", "4")
+        ] %}
+        {% for label, num in steps %}
+        <div class="stepper-step {{ 'completed' if loop.index < step_index else ('active' if loop.index == step_index else '') }}">
+            <div class="stepper-circle">
+                {% if loop.index < step_index %}✓{% else %}{{ num }}{% endif %}
+            </div>
+            {% if not loop.last %}<div class="stepper-line"></div>{% endif %}
+            <div class="stepper-label">{{ label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Detail Grid -->
+    <div class="detail-grid">
+
+        <!-- Info del empleado -->
+        <div class="detail-section">
+            <h3>👤 Información del Colaborador</h3>
+            <div class="info-row">
+                <span class="label">Nombre</span>
+                <span class="value">{{ caso.employee_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Documento</span>
+                <span class="value">{{ caso.employee_document or '-' }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Odoo Employee ID</span>
+                <span class="value">#{{ caso.odoo_employee_id }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Fecha creación</span>
+                <span class="value">{{ caso.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+            </div>
+        </div>
+
+        <!-- Estado y concepto -->
+        <div class="detail-section">
+            <h3>🩺 Estado Médico</h3>
+            <div class="info-row">
+                <span class="label">Estado actual</span>
+                <span class="value">
+                    <span class="estado {{ estado_class }}">{{ caso.estado }}</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="label">Concepto médico</span>
+                <span class="value">
+                    {% if caso.concepto_medico %}
+                        <span class="badge badge-{{ 'apto' if 'APTO' in caso.concepto_medico else 'noapto' }}" style="margin:0;font-size:0.75rem;padding:3px 12px;">
+                            {{ caso.concepto_medico }}
+                        </span>
+                    {% else %}
+                        <span class="badge badge-pending" style="margin:0;font-size:0.75rem;padding:3px 12px;">Pendiente</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="label">Restricciones</span>
+                <span class="value" style="max-width:200px;text-align:right;">{{ caso.restricciones or 'Ninguna' }}</span>
+            </div>
+            {% for token in caso.tokens %}
+            <div class="info-row">
+                <span class="label">Token {{ token.tipo }}</span>
+                <span class="value">{{ '✅ Usado' if token.usado else '⏳ Pendiente' }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Timeline -->
+        <div class="detail-section full-width">
+            <h3>📜 Timeline de Eventos</h3>
+            {% if audit_logs %}
+            <div class="timeline">
+                {% for log in audit_logs %}
+                <div class="timeline-item fade-in">
+                    <div class="time">{{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</div>
+                    <div class="action">{{ log.accion }}</div>
+                    {% if log.detalle %}
+                    <div class="detail">{{ log.detalle }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:30px;">
+                <p>No hay eventos registrados para este caso.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

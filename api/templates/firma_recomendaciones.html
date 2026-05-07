@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Recomendaciones Médicas — SST{% endblock %}
+
+{% block body %}
+<div class="page-center">
+    <div class="card card-compact">
+        <span class="icon-large">🩺</span>
+        <h1>Resultados Médicos</h1>
+        <h2>Firma de Conformidad</h2>
+
+        <div class="info-row">
+            <span class="label">Colaborador</span>
+            <span class="value">{{ caso.employee_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Documento</span>
+            <span class="value">{{ caso.employee_document }}</span>
+        </div>
+
+        <p style="margin-top:16px;">Concepto Médico:</p>
+        <div class="badge badge-{{ 'apto' if 'APTO' in (caso.concepto_medico or '') else 'noapto' }}">
+            {{ caso.concepto_medico or 'PENDIENTE' }}
+        </div>
+
+        <div class="info-row" style="margin-bottom:20px">
+            <span class="label">Restricciones</span>
+            <span class="value" style="max-width:250px;text-align:right">
+                {{ caso.restricciones or 'Ninguna' }}
+            </span>
+        </div>
+
+        <p>Al firmar, declaro que he leído y entendido las recomendaciones médicas
+           y me comprometo a seguir las indicaciones del profesional de salud.</p>
+
+        <form method="POST" action="/webapp/firmar-recomendaciones/{{ token }}">
+            <button type="submit" class="btn">✍️ Firmar Conformidad</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
